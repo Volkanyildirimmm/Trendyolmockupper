@@ -1,0 +1,164 @@
+{
+    "mockuplar_sabit": {
+        "sabit_mockup_1.jpg": {
+            "orientation": "portrait",
+            "x": 320,
+            "y": 180,
+            "width": 560,
+            "height": 750
+        },
+        "sabit_mockup_2.jpg": {
+            "orientation": "landscape",
+            "x": 280,
+            "y": 200,
+            "width": 780,
+            "height": 520
+        },
+        "sabit_mockup_3.jpg": {
+            "orientation": "portrait",
+            "x": 350,
+            "y": 150,
+            "width": 500,
+            "height": 680
+        }
+    },
+    "mockuplar_oda": {
+        "oda_01.jpg": {
+            "orientation": "portrait",
+            "x": 400,
+            "y": 120,
+            "width": 480,
+            "height": 640
+        },
+        "oda_02.jpg": {
+            "orientation": "landscape",
+            "x": 300,
+            "y": 160,
+            "width": 720,
+            "height": 480
+        },
+        "oda_03.jpg": {
+            "orientation": "portrait",
+            "x": 380,
+            "y": 140,
+            "width": 520,
+            "height": 700
+        },
+        "oda_04.jpg": {
+            "orientation": "landscape",
+            "x": 260,
+            "y": 190,
+            "width": 760,
+            "height": 500
+        },
+        "oda_05.jpg": {
+            "orientation": "portrait",
+            "x": 420,
+            "y": 130,
+            "width": 460,
+            "height": 620
+        },
+        "oda_06.jpg": {
+            "orientation": "landscape",
+            "x": 310,
+            "y": 170,
+            "width": 700,
+            "height": 460
+        },
+        "oda_07.jpg": {
+            "orientation": "portrait",
+            "x": 360,
+            "y": 160,
+            "width": 540,
+            "height": 720
+        },
+        "oda_08.jpg": {
+            "orientation": "landscape",
+            "x": 290,
+            "y": 180,
+            "width": 740,
+            "height": 490
+        },
+        "oda_09.jpg": {
+            "orientation": "portrait",
+            "x": 390,
+            "y": 135,
+            "width": 500,
+            "height": 670
+        },
+        "oda_10.jpg": {
+            "orientation": "landscape",
+            "x": 270,
+            "y": 200,
+            "width": 770,
+            "height": 510
+        }
+    },
+    "ayarlar": {
+        "sabit_mockup_sayisi": 3,
+        "rastgele_oda_sayisi": 5,
+        "cikti_kalite": 95,
+        "cikti_format": "JPEG"
+    },
+    "trendyol_ayarlar": {
+        "tasarimci_kodu": "1",
+        "en_son_sayac": 9793,
+        "urun_tipleri": {
+            "1_TEKLI_AFIS": {
+                "prefix": "LN",
+                "isim": "Afiş"
+            },
+            "2_IKILI_SET": {
+                "prefix": "LND",
+                "isim": "2'li Afiş"
+            },
+            "3_UCLU_SET": {
+                "prefix": "LNT",
+                "isim": "3'lü Afiş"
+            },
+            "4_DORTLU_SET": {
+                "prefix": "LNF",
+                "isim": "4'lü Afiş"
+            }
+        },
+        "cerceveler": {
+            "Null": {
+                "kod": "n",
+                "isim": ""
+            },
+            "Beyaz": {
+                "kod": "b",
+                "isim": "Beyaz Çerçeveli"
+            },
+            "Siyah": {
+                "kod": "s",
+                "isim": "Siyah Çerçeveli"
+            },
+            "Ahşap": {
+                "kod": "a",
+                "isim": "Ahşap Çerçeveli"
+            }
+        },
+        "kategoriler": {
+            "1060": "Doğa",
+            "1020": "Motivasyon",
+            "1110": "Kedi",
+            "1120": "Modern",
+            "1320": "Minimalist"
+        }
+    },
+    "cloud_ayarlar": {
+        "aktif": false,
+        "protokol": "s3",
+        "cdn_url": "https://cdn.siteadi.com/urunler",
+        "s3_endpoint": "https://s3.coolify_sunucun.com",
+        "s3_bucket": "trendyol-gorselleri",
+        "s3_access_key": "XXXX",
+        "s3_secret_key": "XXXX"
+    },
+    "ai_ayarlar": {
+        "aktif": true,
+        "gemini_api_key": "BURAYA_GEMINI_API_KEY_GELECEK",
+        "varsayilan_marka": "SeninMarkan"
+    }
+}
