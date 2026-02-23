@@ -66,6 +66,7 @@ class CloudUploader:
         
         # Eğer bulut kapalıysa, sadece lokal bilgisayardaki konumunu (test için) Excel formatında döndürür
         if not self.aktif:
+            char_backslash = '\\'
             return f"file:///{str(local_file_path).replace(char_backslash, '/')}"
 
         # Sunucudaki yol (Örn: PST106019793/1.jpg)

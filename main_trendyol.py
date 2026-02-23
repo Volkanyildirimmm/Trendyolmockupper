@@ -128,15 +128,66 @@ def ana_isleyici():
          print(f"✅ İŞLENİYOR: {tasarim.name}")
          print(f"   ► Tip: {urun_tipi} | Kategori: {ust_kat_kod} ({ust_kat_isim}) | Sayaç: {en_son_kullanilan_sayac + 1}")
          
-         # Gelecekteki Mockup/Cloud işlemleri için Dummy Liste (Mockup scriptiyle birleşince burası dosyadan çekilecek)
-         # Şuan elimizde direkt çıktı olmadığı için, mock dosyalar/linkler uyduralım
-         gorseller_link_listesi = []
-         toplam_gorsel = 1 + gorsel_sabitleri.get("sabit_mockup_sayisi", 3) + gorsel_sabitleri.get("rastgele_oda_sayisi", 5)
+         # Gerekli mockupları önbelleğe yükle
+         sabit_config = config.get("mockuplar_sabit", {})
+         oda_config = config.get("mockuplar_oda", {})
+         import main as mockup_motoru # Yardımcı resmi işleme fonksiyonları
          
-         for i in range(1, toplam_gorsel + 1):
-             fake_s3_url = f"{cloud_uploader.cdn_url}/test_{en_son_kullanilan_sayac + 1}/{i}.jpg"
-             gorseller_link_listesi.append(fake_s3_url)
-             
+         sabit_mockuplar = mockup_motoru.mockup_dosyalarini_al(mockup_motoru.SABIT_DIR, sabit_config)
+         tum_oda_mockuplari = mockup_motoru.mockup_dosyalarini_al(mockup_motoru.ODA_DIR, oda_config)
+         
+         # Tasarımı RAM'e al
+         try:
+             tasarim_img = mockup_motoru.Image.open(str(tasarim)).convert("RGBA")
+             yonelim = mockup_motoru.tasarim_yonelimi(tasarim_img)
+         except Exception as e:
+             print(f"❌ Tasarım açılamadı ({tasarim.name}): {e}")
+             continue
+
+         # Yerel kaydetme ayarları
+         urun_klasoru = CIKTI_EXCEL_DIR / "Uretilen_Gorseller" / str(en_son_kullanilan_sayac + 1)
+         urun_klasoru.mkdir(parents=True, exist_ok=True)
+         cikti_kalite = gorsel_sabitleri.get("cikti_kalite", 95)
+         
+         gorseller_link_listesi = []
+         dosya_sayaci = 0
+
+         # ─── 1.JPG: ANA ÜRÜN FOTOĞRAFI ───
+         dosya_sayaci += 1
+         cikti_dosya = urun_klasoru / f"{dosya_sayaci}.jpg"
+         mockup_motoru.kaydet(tasarim_img, cikti_dosya, cikti_kalite)
+         url = cloud_uploader.upload_image(cikti_dosya, f"{ust_kat_kod}{marka}{en_son_kullanilan_sayac + 1}", f"{dosya_sayaci}.jpg")
+         gorseller_link_listesi.append(url)
+         print(f"   ► MOCKUP [1]: {dosya_sayaci}.jpg ← {tasarim.name}")
+
+         # ─── SABİT MOCKUP'LAR (2, 3, 4) ───
+         uygun_sabit = mockup_motoru.yonelime_gore_filtrele(sabit_mockuplar, yonelim)
+         for mockup_yolu, koordinatlar in uygun_sabit:
+             dosya_sayaci += 1
+             cikti_dosya = urun_klasoru / f"{dosya_sayaci}.jpg"
+             mockup_img = mockup_motoru.Image.open(str(mockup_yolu)).convert("RGBA")
+             sonuc = mockup_motoru.tasarim_yerlestir(mockup_img, tasarim_img, koordinatlar)
+             mockup_motoru.kaydet(sonuc, cikti_dosya, cikti_kalite)
+             url = cloud_uploader.upload_image(cikti_dosya, f"{ust_kat_kod}{marka}{en_son_kullanilan_sayac + 1}", f"{dosya_sayaci}.jpg")
+             gorseller_link_listesi.append(url)
+             print(f"   ► MOCKUP [{dosya_sayaci}]: {dosya_sayaci}.jpg ← {mockup_yolu.name}")
+
+         # ─── ODA MOCKUP'LARI (5+) ───
+         uygun_odalar = mockup_motoru.yonelime_gore_filtrele(tum_oda_mockuplari, yonelim)
+         import random
+         secilecek_sayi = min(gorsel_sabitleri.get("rastgele_oda_sayisi", 5), len(uygun_odalar))
+         if secilecek_sayi > 0:
+             secilen_odalar = random.sample(uygun_odalar, secilecek_sayi)
+             for mockup_yolu, koordinatlar in secilen_odalar:
+                 dosya_sayaci += 1
+                 cikti_dosya = urun_klasoru / f"{dosya_sayaci}.jpg"
+                 mockup_img = mockup_motoru.Image.open(str(mockup_yolu)).convert("RGBA")
+                 sonuc = mockup_motoru.tasarim_yerlestir(mockup_img, tasarim_img, koordinatlar)
+                 mockup_motoru.kaydet(sonuc, cikti_dosya, cikti_kalite)
+                 url = cloud_uploader.upload_image(cikti_dosya, f"{ust_kat_kod}{marka}{en_son_kullanilan_sayac + 1}", f"{dosya_sayaci}.jpg")
+                 gorseller_link_listesi.append(url)
+                 print(f"   ► MOCKUP [{dosya_sayaci}]: {dosya_sayaci}.jpg ← {mockup_yolu.name}")
+
          # Gerekli boşlukları tamamla (Trendyol 8 görsel alır)
          while len(gorseller_link_listesi) < 8:
              gorseller_link_listesi.append("")

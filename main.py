@@ -144,6 +144,17 @@ def yonelime_gore_filtrele(
     return uygun
 
 
+def find_perspective_coeffs(dst_pts, src_pts):
+    import numpy as np
+    matrix = []
+    for p1, p2 in zip(dst_pts, src_pts):
+        matrix.append([p1[0], p1[1], 1, 0, 0, 0, -p2[0]*p1[0], -p2[0]*p1[1]])
+        matrix.append([0, 0, 0, p1[0], p1[1], 1, -p2[1]*p1[0], -p2[1]*p1[1]])
+    A = np.array(matrix, dtype=float)
+    B = np.array(src_pts).reshape(8)
+    res = np.linalg.solve(A, B)
+    return res.reshape(8)
+
 def tasarim_yerlestir(
     mockup_img: Image.Image,
     tasarim_img: Image.Image,
@@ -151,23 +162,52 @@ def tasarim_yerlestir(
 ) -> Image.Image:
     """
     Tasarımı mockup görselinin belirtilen koordinatlarına yerleştirir.
-    Perspektif ve gölge efektleri ile daha gerçekçi bir sonuç üretir.
+    Perspektif (4 köşe) ve harmanlama (Multiply) desteklidir.
     """
+    sonuc = mockup_img.copy().convert("RGBA")
+
+    if "points" in koordinatlar:
+        import numpy as np
+        from PIL import ImageChops
+        
+        points = koordinatlar["points"]
+        w_dist = int(np.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1]))
+        h_dist = int(np.hypot(points[3][0] - points[0][0], points[3][1] - points[0][1]))
+        
+        tasarim_kopyasi = tasarim_boyutlandir(tasarim_img, w_dist, h_dist)
+        tw, th = tasarim_kopyasi.size
+        
+        src_pts = [(0, 0), (tw, 0), (tw, th), (0, th)]
+        coeffs = find_perspective_coeffs(points, src_pts)
+        
+        transformed_tasarim = tasarim_kopyasi.transform(
+            sonuc.size,
+            Image.PERSPECTIVE,
+            coeffs,
+            resample=Image.BICUBIC
+        )
+        
+        mask = transformed_tasarim.split()[3]
+        
+        if koordinatlar.get("blend_mode") == "multiply":
+            bg_rgb = sonuc.convert("RGB")
+            fg_rgb = transformed_tasarim.convert("RGB")
+            multiplied = ImageChops.multiply(bg_rgb, fg_rgb)
+            sonuc.paste(multiplied, (0, 0), mask)
+        else:
+            sonuc.paste(transformed_tasarim, (0, 0), transformed_tasarim)
+            
+        return sonuc
+
+    # Eski Sistem (Geriye Dönük Uyumluluk için X, Y, W, H)
     x = koordinatlar["x"]
     y = koordinatlar["y"]
     w = koordinatlar["width"]
     h = koordinatlar["height"]
 
-    # Mockup'ın bir kopyasını al (orijinali değiştirmemek için)
-    sonuc = mockup_img.copy().convert("RGBA")
-
-    # Tasarımı hedef boyuta yeniden boyutlandır (en-boy oranını koru)
     tasarim_kopyasi = tasarim_boyutlandir(tasarim_img, w, h)
-
-    # Hafif gölge efekti oluştur
     golge = golge_olustur(tasarim_kopyasi, offset=4, blur_radius=8)
 
-    # Gölgeyi yerleştir (asıl tasarımdan biraz kaydırılmış)
     golge_x = x + 2
     golge_y = y + 2
     if golge.mode == "RGBA":
@@ -175,7 +215,6 @@ def tasarim_yerlestir(
     else:
         sonuc.paste(golge, (golge_x, golge_y))
 
-    # Tasarımı yerleştir
     if tasarim_kopyasi.mode == "RGBA":
         sonuc.paste(tasarim_kopyasi, (x, y), tasarim_kopyasi)
     else:

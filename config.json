@@ -20,6 +20,108 @@
             "y": 150,
             "width": 500,
             "height": 680
+        },
+        "1.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    272,
+                    283
+                ],
+                [
+                    1544,
+                    280
+                ],
+                [
+                    1544,
+                    2127
+                ],
+                [
+                    275,
+                    2124
+                ]
+            ],
+            "blend_mode": "multiply"
+        },
+        "0.jpg": {
+            "orientation": "portrait",
+            "x": 196,
+            "y": 173,
+            "width": 855,
+            "height": 1325
+        },
+        "2.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    278,
+                    286
+                ],
+                [
+                    1539,
+                    280
+                ],
+                [
+                    1547,
+                    2127
+                ],
+                [
+                    278,
+                    2135
+                ]
+            ],
+            "blend_mode": "multiply"
+        },
+        "3.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    286,
+                    272
+                ],
+                [
+                    1541,
+                    267
+                ],
+                [
+                    1541,
+                    2130
+                ],
+                [
+                    288,
+                    2138
+                ]
+            ],
+            "blend_mode": "multiply"
+        },
+        "7.jpg": {
+            "orientation": "portrait",
+            "x": 297,
+            "y": 635,
+            "width": 1156,
+            "height": 1179
+        },
+        "4.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    724,
+                    246
+                ],
+                [
+                    1303,
+                    246
+                ],
+                [
+                    1299,
+                    1063
+                ],
+                [
+                    724,
+                    1065
+                ]
+            ],
+            "blend_mode": "multiply"
         }
     },
     "mockuplar_oda": {
@@ -92,6 +194,94 @@
             "y": 200,
             "width": 770,
             "height": 510
+        },
+        "4.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    724,
+                    253
+                ],
+                [
+                    1303,
+                    253
+                ],
+                [
+                    1303,
+                    1059
+                ],
+                [
+                    726,
+                    1063
+                ]
+            ],
+            "blend_mode": "multiply"
+        },
+        "5.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    748,
+                    905
+                ],
+                [
+                    1286,
+                    909
+                ],
+                [
+                    1301,
+                    1730
+                ],
+                [
+                    742,
+                    1737
+                ]
+            ],
+            "blend_mode": "multiply"
+        },
+        "6.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    775,
+                    202
+                ],
+                [
+                    1622,
+                    187
+                ],
+                [
+                    1629,
+                    1400
+                ],
+                [
+                    794,
+                    1411
+                ]
+            ],
+            "blend_mode": "multiply"
+        },
+        "7.jpg": {
+            "orientation": "portrait",
+            "points": [
+                [
+                    297,
+                    635
+                ],
+                [
+                    1430,
+                    641
+                ],
+                [
+                    1456,
+                    1818
+                ],
+                [
+                    237,
+                    1777
+                ]
+            ],
+            "blend_mode": "multiply"
         }
     },
     "ayarlar": {
@@ -102,7 +292,7 @@
     },
     "trendyol_ayarlar": {
         "tasarimci_kodu": "1",
-        "en_son_sayac": 9793,
+        "en_son_sayac": 9798,
         "urun_tipleri": {
             "1_TEKLI_AFIS": {
                 "prefix": "LN",

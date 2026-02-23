@@ -40,8 +40,8 @@ class MockupHelper:
         self.scale_factor = 1.0  # Küçültme oranı (büyük resimler ekrana sığsın diye)
         
         self.points = []
-        self.rect_id = None
-        self.oval_id = None
+        self.polygon_id = None
+        self.oval_ids = []
         
         self.setup_ui()
         
@@ -55,7 +55,7 @@ class MockupHelper:
         tk.Button(btn_frame, text="📂 Başka Görsel Seç", command=self.load_image, font=("Arial", 10, "bold")).pack(side=tk.LEFT, padx=10)
         tk.Button(btn_frame, text="🔄 Seçimi Temizle", command=self.clear_selection, font=("Arial", 10)).pack(side=tk.LEFT, padx=10)
         
-        self.info_label = tk.Label(btn_frame, text="Lütfen Sol-Üst köşeye tıklayın.", font=("Arial", 12, "bold"), fg="#1565C0", bg="#f0f0f0")
+        self.info_label = tk.Label(btn_frame, text="1. Adım: Sol-Üst köşeye tıklayın.", font=("Arial", 12, "bold"), fg="#1565C0", bg="#f0f0f0")
         self.info_label.pack(side=tk.RIGHT, padx=20)
         
         self.canvas.bind("<Button-1>", self.on_click)
@@ -96,59 +96,58 @@ class MockupHelper:
 
     def clear_selection(self):
         self.points = []
-        if self.rect_id:
-            self.canvas.delete(self.rect_id)
-            self.rect_id = None
-        if self.oval_id:
-            self.canvas.delete(self.oval_id)
-            self.oval_id = None
+        if self.polygon_id:
+            self.canvas.delete(self.polygon_id)
+            self.polygon_id = None
+        for oval_id in self.oval_ids:
+            self.canvas.delete(oval_id)
+        self.oval_ids = []
         self.info_label.config(text="1. Adım: Sol-Üst köşeye tıklayın.", fg="#1565C0")
 
     def on_click(self, event):
         if not self.image_path:
             return
             
-        if len(self.points) == 0:
-            # İLK TIKLAMA: Sol Üst Köşe
-            self.points.append((event.x, event.y))
-            r = 4
-            self.oval_id = self.canvas.create_oval(event.x-r, event.y-r, event.x+r, event.y+r, fill="#ef5350", outline="#b71c1c", width=2)
-            self.info_label.config(text="2. Adım: Sağ-Alt köşeye tıklayın.", fg="#2E7D32")
+        r = 4
+        self.points.append((event.x, event.y))
+        o_id = self.canvas.create_oval(event.x-r, event.y-r, event.x+r, event.y+r, fill="#ef5350", outline="#b71c1c", width=2)
+        self.oval_ids.append(o_id)
             
-        elif len(self.points) == 1:
-            # İKİNCİ TIKLAMA: Sağ Alt Köşe
-            x1, y1 = self.points[0]
-            x2, y2 = event.x, event.y
-            
-            # Koordinatları matematiksel olarak düzelt (kullanıcı ters tıklamış olabilir)
-            p_x1, p_x2 = min(x1, x2), max(x1, x2)
-            p_y1, p_y2 = min(y1, y2), max(y1, y2)
-            
-            self.points.append((p_x2, p_y2)) 
-            
-            # Seçim alanına yeşil dikdörtgen çiz
-            self.rect_id = self.canvas.create_rectangle(p_x1, p_y1, p_x2, p_y2, outline="#00ff00", width=3, dash=(5, 5))
+        if len(self.points) == 1:
+            self.info_label.config(text="2. Adım: Sağ-Üst köşeye tıklayın.", fg="#1976D2")
+        elif len(self.points) == 2:
+            self.info_label.config(text="3. Adım: Sağ-Alt köşeye tıklayın.", fg="#FBC02D")
+            # Çizgi çiz
+            self.canvas.create_line(self.points[0][0], self.points[0][1], self.points[1][0], self.points[1][1], fill="#00ff00", width=2, dash=(4,2), tags="temp_line")
+        elif len(self.points) == 3:
+            self.info_label.config(text="4. Adım: Sol-Alt köşeye tıklayın.", fg="#D32F2F")
+            self.canvas.create_line(self.points[1][0], self.points[1][1], self.points[2][0], self.points[2][1], fill="#00ff00", width=2, dash=(4,2), tags="temp_line")
+        elif len(self.points) == 4:
+            self.canvas.delete("temp_line")
+            flat_points = [coord for pt in self.points for coord in pt]
+            self.polygon_id = self.canvas.create_polygon(flat_points, outline="#00ff00", fill="", width=3, dash=(5, 5))
             
             self.info_label.config(text="Hesaplanıyor...", fg="black")
             
             # Seçimin görünmesi için 0.5 saniye bekle, sonra kaydet ekranını aç
-            self.root.after(500, lambda: self.ask_and_save(p_x1, p_y1, p_x2, p_y2))
+            self.root.after(500, lambda: self.ask_and_save(self.points))
 
-    def ask_and_save(self, x1, y1, x2, y2):
-        # Ekranda tıklanan ölçekli pikselleri orijinal (dev) piksel koordinatlarına çevir
-        real_x = int(x1 / self.scale_factor)
-        real_y = int(y1 / self.scale_factor)
-        real_w = int((x2 - x1) / self.scale_factor)
-        real_h = int((y2 - y1) / self.scale_factor)
+    def ask_and_save(self, points):
+        import math
         
-        # Yönelim belirle (Uzun kenar hesabı)
-        orientation = "portrait" if real_h > real_w else "landscape"
+        # Ekranda tıklanan ölçekli pikselleri orijinal (dev) piksel koordinatlarına çevir
+        real_points = [(int(x / self.scale_factor), int(y / self.scale_factor)) for x, y in points]
+        
+        # Yönelim belirle (Uzun kenar hesabı: Sol-Üst ile Sol-Alt vs Sol-Üst ile Sağ-Üst)
+        w_dist = math.hypot(real_points[1][0] - real_points[0][0], real_points[1][1] - real_points[0][1])
+        h_dist = math.hypot(real_points[3][0] - real_points[0][0], real_points[3][1] - real_points[0][1])
+        
+        orientation = "portrait" if h_dist > w_dist else "landscape"
         
         msg = (
-            f"🎯 Koordinatlar Hesaplandı!\n\n"
-            f"Gerçek X: {real_x}, Gerçek Y: {real_y}\n"
-            f"Genişlik: {real_w}, Yükseklik: {real_h}\n"
-            f"Yönelim: {orientation}\n\n"
+            f"🎯 Koordinatlar Hesaplandı (Perspektif)!\n\n"
+            f"Yönelim: {orientation} (Gövde Genişliği: {int(w_dist)}, Yüksekliği: {int(h_dist)}\n\n"
+            f"Harmanlama Türü Özelliği 'Multiply' olarak eklenecek.\n\n"
             f"Bu mockup hangi gruba kaydedilsin?"
         )
         
@@ -161,7 +160,7 @@ class MockupHelper:
         tk.Label(win, text=msg, font=("Arial", 11), justify=tk.LEFT).pack(pady=15)
         
         def save(grup):
-            self.update_config_file(grup, real_x, real_y, real_w, real_h, orientation)
+            self.update_config_file(grup, real_points, orientation)
             win.destroy()
             
             # Kayıt sonrası diğer resmi seçmek ister mi diye sor
@@ -175,7 +174,7 @@ class MockupHelper:
         tk.Button(win, text="🏠 Oda Mockup Olarak Kaydet (MOCKUPLAR_ODA)", bg="#f1f8e9", command=lambda: save("mockuplar_oda"), height=2).pack(fill=tk.X, padx=20, pady=5)
         tk.Button(win, text="🔄 İptal (Yeniden Çiz)", command=lambda: [win.destroy(), self.clear_selection()]).pack(pady=10)
 
-    def update_config_file(self, grup, x, y, w, h, orientation):
+    def update_config_file(self, grup, real_points, orientation):
         try:
             if CONFIG_FILE.exists():
                 with open(CONFIG_FILE, "r", encoding="utf-8") as f:
@@ -190,10 +189,8 @@ class MockupHelper:
             
             config[grup][dosya_adi] = {
                 "orientation": orientation,
-                "x": x,
-                "y": y,
-                "width": w,
-                "height": h
+                "points": real_points,
+                "blend_mode": "multiply"  # Varsayılan maskeleme/harmanlama türü
             }
             
             with open(CONFIG_FILE, "w", encoding="utf-8") as f:
