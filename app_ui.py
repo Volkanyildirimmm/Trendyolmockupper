@@ -66,11 +66,29 @@ class TrendyolApp(ctk.CTk):
             sys.exit(1)
 
     def arayuzu_kur(self):
-        # Sol Panel (Girdi Alanları)
-        self.sol_panel = ctk.CTkFrame(self, width=320, corner_radius=0)
-        self.sol_panel.pack(side=ctk.LEFT, fill=ctk.Y, padx=0, pady=0)
+        # ÜSt başlık alanı
+        self.header_frame = ctk.CTkFrame(self, corner_radius=0, fg_color="transparent")
+        self.header_frame.pack(fill=ctk.X, padx=20, pady=(20, 10))
+        
+        ctk.CTkLabel(self.header_frame, text="🚀 VogoLabs E-Ticaret Otomasyonu", font=ctk.CTkFont(size=24, weight="bold")).pack(side=ctk.LEFT)
+        ctk.CTkLabel(self.header_frame, text="v1.1", font=ctk.CTkFont(size=14), text_color="gray").pack(side=ctk.RIGHT, pady=5)
 
-        ctk.CTkLabel(self.sol_panel, text="KONTROL PANELİ", font=ctk.CTkFont(size=20, weight="bold")).pack(pady=(30, 20))
+        # Ana Tabview (Sekmeler)
+        self.tabview = ctk.CTkTabview(self)
+        self.tabview.pack(fill=ctk.BOTH, expand=True, padx=20, pady=10)
+        
+        self.tab_uretim = self.tabview.add("Üretim & Başlat")
+        self.tab_ayarlar = self.tabview.add("Görsel Ayarları")
+        self.tab_trendyol = self.tabview.add("Trendyol Ayarları")
+        
+        self.sekme_uretimi_kur()
+        self.sekme_ayarlari_kur()
+        self.sekme_trendyol_kur()
+
+    def sekme_uretimi_kur(self):
+        # --- Sol: Kontroller ---
+        self.sol_panel = ctk.CTkFrame(self.tab_uretim, width=320)
+        self.sol_panel.pack(side=ctk.LEFT, fill=ctk.Y, padx=10, pady=10)
 
         # --- TASARIM SEÇİMİ ---
         self.btn_dosya_sec = ctk.CTkButton(self.sol_panel, text="📁 Tasarımları Seç", command=self.dosyalari_sec)
@@ -114,21 +132,68 @@ class TrendyolApp(ctk.CTk):
         )
         self.btn_baslat.pack(side=ctk.BOTTOM, pady=30, padx=20, fill=ctk.X)
 
-        # Sağ Panel (Konsol / Log Alanı)
-        self.sag_panel = ctk.CTkFrame(self)
-        self.sag_panel.pack(side=ctk.RIGHT, fill=ctk.BOTH, expand=True, padx=20, pady=20)
+        # --- Sağ: Konsol ---
+        self.sag_panel = ctk.CTkFrame(self.tab_uretim)
+        self.sag_panel.pack(side=ctk.RIGHT, fill=ctk.BOTH, expand=True, padx=10, pady=10)
         
         ctk.CTkLabel(self.sag_panel, text="⚙️ İşlem Terminali", font=ctk.CTkFont(size=14, weight="bold")).pack(pady=10, anchor="w", padx=10)
         
         self.konsol = ctk.CTkTextbox(self.sag_panel, font=ctk.CTkFont(family="Consolas", size=13))
         self.konsol.pack(fill=ctk.BOTH, expand=True, padx=10, pady=(0, 10))
         
-        # İlk mesajı bas
         self.konsol.insert("0.0", "Trendyol Otomasyon Sistemine Hoş Geldiniz!\n\n")
         self.konsol.insert("end", "Bu ekrandan tüm işlemlerinizi tek tıklama ile yönetebilirsiniz.\n")
         self.konsol.insert("end", ">> 1. Sol taraftan Tasarım görsellerinizi seçin.\n")
         self.konsol.insert("end", ">> 2. Ürün türünüzü ve kategorinizi ilgili menülerden seçin.\n")
-        self.konsol.insert("end", ">> 3. Üretime Başla butonuna tıklayın ve gerisini AI motorlarına bırakın!\n\n")
+        self.konsol.insert("end", ">> 3. 'Görsel Ayarları' ve 'Trendyol Ayarları' sekmelerini kontrol edin.\n")
+        self.konsol.insert("end", ">> 4. Üretime Başla butonuna tıklayın ve gerisini AI motorlarına bırakın!\n\n")
+
+    def sekme_ayarlari_kur(self):
+        ayarlar_frame = ctk.CTkFrame(self.tab_ayarlar)
+        ayarlar_frame.pack(fill=ctk.BOTH, expand=True, padx=10, pady=10)
+        
+        ctk.CTkLabel(ayarlar_frame, text="Görsel ve Mockup Ayarları", font=ctk.CTkFont(size=18, weight="bold")).pack(pady=20)
+        
+        # Fit Mode
+        ayar_kural = ctk.CTkFrame(ayarlar_frame, fg_color="transparent")
+        ayar_kural.pack(fill=ctk.X, padx=50, pady=10)
+        ctk.CTkLabel(ayar_kural, text="Görsel Yerleştirme Kuralı:", width=200, anchor="w").pack(side=ctk.LEFT)
+        self.var_fit = ctk.StringVar(value="cover")
+        self.cmb_fit = ctk.CTkOptionMenu(ayar_kural, values=["cover", "contain"], variable=self.var_fit)
+        self.cmb_fit.pack(side=ctk.RIGHT, fill=ctk.X, expand=True)
+        
+        # Oda Sayısı
+        ayar_oda = ctk.CTkFrame(ayarlar_frame, fg_color="transparent")
+        ayar_oda.pack(fill=ctk.X, padx=50, pady=10)
+        ctk.CTkLabel(ayar_oda, text="Oda Mockup Sayısı:", width=200, anchor="w").pack(side=ctk.LEFT)
+        mevcut_oda = self.config_data.get("ayarlar", {}).get("rastgele_oda_sayisi", 5)
+        self.var_oda = ctk.StringVar(value=str(mevcut_oda))
+        self.entry_oda = ctk.CTkEntry(ayar_oda, textvariable=self.var_oda)
+        self.entry_oda.pack(side=ctk.RIGHT, fill=ctk.X, expand=True)
+
+    def sekme_trendyol_kur(self):
+        ty_frame = ctk.CTkFrame(self.tab_trendyol)
+        ty_frame.pack(fill=ctk.BOTH, expand=True, padx=10, pady=10)
+        
+        ctk.CTkLabel(ty_frame, text="Excel Yükleme Parametreleri", font=ctk.CTkFont(size=18, weight="bold")).pack(pady=20)
+        
+        # Piyasa Fiyatı
+        ayar_piyasa = ctk.CTkFrame(ty_frame, fg_color="transparent")
+        ayar_piyasa.pack(fill=ctk.X, padx=50, pady=10)
+        ctk.CTkLabel(ayar_piyasa, text="Piyasa Satış Fiyatı (Üstü Çizili):", width=250, anchor="w").pack(side=ctk.LEFT)
+        self.var_piyasa_fiyat = ctk.StringVar(value="500")
+        self.entry_piyasa = ctk.CTkEntry(ayar_piyasa, textvariable=self.var_piyasa_fiyat)
+        self.entry_piyasa.pack(side=ctk.RIGHT, fill=ctk.X, expand=True)
+        
+        # Satış Fiyatı
+        ayar_satis = ctk.CTkFrame(ty_frame, fg_color="transparent")
+        ayar_satis.pack(fill=ctk.X, padx=50, pady=10)
+        ctk.CTkLabel(ayar_satis, text="Trendyol Satış Fiyatı:", width=250, anchor="w").pack(side=ctk.LEFT)
+        self.var_satis_fiyat = ctk.StringVar(value="299")
+        self.entry_satis = ctk.CTkEntry(ayar_satis, textvariable=self.var_satis_fiyat)
+        self.entry_satis.pack(side=ctk.RIGHT, fill=ctk.X, expand=True)
+
+        ctk.CTkLabel(ty_frame, text="* Bu ayarlar üretilen Excel belgesindeki fiyat sütunlarını belirler.", text_color="gray").pack(pady=30)
 
     def dosyalari_sec(self):
         dosya_yollari = filedialog.askopenfilenames(
@@ -163,6 +228,19 @@ class TrendyolApp(ctk.CTk):
         print(f"Seçilen Görev Sayısı: {len(self.secili_dosyalar)}\n")
         
         try:
+            # Yapılandırmayı Geçici Olarak Güncelle
+            self.config_data.setdefault("arayuz_ayarlari", {})
+            self.config_data["arayuz_ayarlari"]["fit_mode"] = self.var_fit.get()
+            self.config_data["arayuz_ayarlari"]["piyasa_fiyati"] = self.var_piyasa_fiyat.get()
+            self.config_data["arayuz_ayarlari"]["satis_fiyati"] = self.var_satis_fiyat.get()
+            try:
+                self.config_data["ayarlar"]["rastgele_oda_sayisi"] = int(self.var_oda.get())
+            except ValueError:
+                pass
+            
+            with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+                json.dump(self.config_data, f, indent=4, ensure_ascii=False)
+
             # 1. Klasör düzenini yarat
             print("⏳ Dosyalar çalışma alanına hazırlanıyor...")
             self.klasorleri_temizle_ve_hazirla(tip, kat)

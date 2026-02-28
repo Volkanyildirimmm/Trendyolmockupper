@@ -174,7 +174,8 @@ def tasarim_yerlestir(
         w_dist = int(np.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1]))
         h_dist = int(np.hypot(points[3][0] - points[0][0], points[3][1] - points[0][1]))
         
-        tasarim_kopyasi = tasarim_boyutlandir(tasarim_img, w_dist, h_dist)
+        fit_mode = koordinatlar.get("fit_mode", "contain")
+        tasarim_kopyasi = tasarim_boyutlandir(tasarim_img, w_dist, h_dist, fit_mode)
         tw, th = tasarim_kopyasi.size
         
         src_pts = [(0, 0), (tw, 0), (tw, th), (0, th)]
@@ -205,7 +206,8 @@ def tasarim_yerlestir(
     w = koordinatlar["width"]
     h = koordinatlar["height"]
 
-    tasarim_kopyasi = tasarim_boyutlandir(tasarim_img, w, h)
+    fit_mode = koordinatlar.get("fit_mode", "contain")
+    tasarim_kopyasi = tasarim_boyutlandir(tasarim_img, w, h, fit_mode)
     golge = golge_olustur(tasarim_kopyasi, offset=4, blur_radius=8)
 
     golge_x = x + 2
@@ -223,18 +225,22 @@ def tasarim_yerlestir(
     return sonuc
 
 
-def tasarim_boyutlandir(tasarim: Image.Image, hedef_w: int, hedef_h: int) -> Image.Image:
+def tasarim_boyutlandir(tasarim: Image.Image, hedef_w: int, hedef_h: int, fit_mode: str = "contain") -> Image.Image:
     """
-    Tasarımı hedef alana sığdırır, en-boy oranını korur.
-    Tasarım tam olarak alana sığmazsa ortalanır.
+    Tasarımı hedef alana sığdırır.
+    fit_mode = "contain": En-boy orantılı sığdırır (boşluk kalabilir).
+    fit_mode = "cover": En-boy orantılı doldurur (taşıp ortadan kesilir).
     """
     tasarim_kopyasi = tasarim.copy()
     orijinal_w, orijinal_h = tasarim_kopyasi.size
 
-    # En-boy oranını koru
     oran_w = hedef_w / orijinal_w
     oran_h = hedef_h / orijinal_h
-    oran = min(oran_w, oran_h)
+    
+    if fit_mode == "cover":
+        oran = max(oran_w, oran_h)
+    else: # contain
+        oran = min(oran_w, oran_h)
 
     yeni_w = int(orijinal_w * oran)
     yeni_h = int(orijinal_h * oran)
@@ -243,17 +249,25 @@ def tasarim_boyutlandir(tasarim: Image.Image, hedef_w: int, hedef_h: int) -> Ima
         (yeni_w, yeni_h),
         Image.Resampling.LANCZOS
     )
-
-    # Hedef alana ortalamak için boş bir RGBA görsel oluştur
-    if yeni_w != hedef_w or yeni_h != hedef_h:
-        tuval = Image.new("RGBA", (hedef_w, hedef_h), (0, 0, 0, 0))
-        offset_x = (hedef_w - yeni_w) // 2
-        offset_y = (hedef_h - yeni_h) // 2
-        if tasarim_kopyasi.mode == "RGBA":
-            tuval.paste(tasarim_kopyasi, (offset_x, offset_y), tasarim_kopyasi)
-        else:
-            tuval.paste(tasarim_kopyasi, (offset_x, offset_y))
-        return tuval
+    
+    if fit_mode == "cover":
+        # Ortadan kırp
+        left = (yeni_w - hedef_w) // 2
+        top = (yeni_h - hedef_h) // 2
+        right = left + hedef_w
+        bottom = top + hedef_h
+        return tasarim_kopyasi.crop((left, top, right, bottom))
+    else: # contain
+        # Hedef alana ortalamak için boş bir RGBA görsel oluştur
+        if yeni_w != hedef_w or yeni_h != hedef_h:
+            tuval = Image.new("RGBA", (hedef_w, hedef_h), (0, 0, 0, 0))
+            offset_x = (hedef_w - yeni_w) // 2
+            offset_y = (hedef_h - yeni_h) // 2
+            if tasarim_kopyasi.mode == "RGBA":
+                tuval.paste(tasarim_kopyasi, (offset_x, offset_y), tasarim_kopyasi)
+            else:
+                tuval.paste(tasarim_kopyasi, (offset_x, offset_y))
+            return tuval
 
     return tasarim_kopyasi
 

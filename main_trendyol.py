@@ -131,6 +131,15 @@ def ana_isleyici():
          # Gerekli mockupları önbelleğe yükle
          sabit_config = config.get("mockuplar_sabit", {})
          oda_config = config.get("mockuplar_oda", {})
+         
+         # UI'dan gelen 'fit_mode' bilgisini mockuplara bas
+         arayuz_ayarlari = config.get("arayuz_ayarlari", {})
+         fit_mode = arayuz_ayarlari.get("fit_mode", "cover")
+         for mock_k, mock_v in sabit_config.items():
+              mock_v["fit_mode"] = fit_mode
+         for mock_k, mock_v in oda_config.items():
+              mock_v["fit_mode"] = fit_mode
+
          import main as mockup_motoru # Yardımcı resmi işleme fonksiyonları
          
          sabit_mockuplar = mockup_motoru.mockup_dosyalarini_al(mockup_motoru.SABIT_DIR, sabit_config)
@@ -216,8 +225,8 @@ def ana_isleyici():
                  "Kategori": ust_kat_isim,  # Kategori ismi Trendyol'dan seçtirilebilir
                  "Ürün Adı": ai_sonuc['baslik'],
                  "Ürün Açıklaması": ai_sonuc['aciklama'],
-                 "Piyasa Satış Fiyatı (KDV Dahil)": 500, # İleride config'e eklenebilir
-                 "Trendyol'da Satılacak Fiyat (KDV Dahil)": 299,
+                 "Piyasa Satış Fiyatı (KDV Dahil)": int(arayuz_ayarlari.get("piyasa_fiyati", 500)),
+                 "Trendyol'da Satılacak Fiyat (KDV Dahil)": int(arayuz_ayarlari.get("satis_fiyati", 299)),
                  "Ürün Stok Adedi": 100,
                  "Stok Kodu": varyant["Tedarikçi Stok Kodu"],
                  "Kdv Oranı": "20",

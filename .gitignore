@@ -1,0 +1,24 @@
+# Environments
+venv/
+.env
+
+# Build outputs
+build/
+dist/
+*.spec
+*.app/
+*.dmg/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE/OS files
+.DS_Store
+.vscode/
+
+# Run specific inputs/outputs
+CIKTI_EXCEL/
+GIRDI_TASARIMLAR/
+test_fit.py
